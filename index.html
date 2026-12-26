@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시대유랑기 · 솔내장</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#172d32;color:#fff4d8;font:15px system-ui}main{max-width:1260px;margin:auto}header,footer,nav{display:flex;align-items:center;gap:12px}header,footer{padding:14px 3%;justify-content:space-between}b{font: bold 24px serif;letter-spacing:3px}small{color:#e5c688}button{background:#28434a;border:1px solid #ffffff44;color:inherit;font:inherit;padding:10px 15px;border-radius:9px;cursor:pointer}button:hover{background:#436969}#spell{background:#a94430}section{position:relative}canvas{display:block;aspect-ratio:5/3;width:100%;touch-action:none;cursor:crosshair}aside,output{position:absolute;background:#152b31eb;border:1px solid #f6d69d88;border-radius:10px;padding:10px 16px;pointer-events:none}aside{top:4%;left:3%}output{bottom:4%;left:50%;transform:translateX(-50%);width:max-content;max-width:95%}output:empty{display:none}footer span{color:#e1d8bc}nav{gap:6px} @media(max-width:750px){body{font-size:13px}b{font-size:19px}header,footer{padding:9px;gap:5px}button{padding:9px}footer{flex-direction:column-reverse}aside{padding:6px 10px}canvas{height:60svh}small{display:block}}
+</style>
+<main>
+<header><div><b>시대유랑기</b> <small>솔내장 · 가을</small></div><nav><button id="light">밤으로</button><button id="coat">옷 바꾸기</button><button id="reset">다시 시작</button></nav></header>
+<section><canvas aria-label="솔내장 마을"></canvas><aside id="goal"></aside><output aria-live="polite"></output></section>
+<footer><span>땅을 눌러 이동 · 인물을 눌러 대화하거나 겨루기</span><nav><button id="prev">←</button><button id="next">→</button><button id="act">연이 찾기</button><button id="spell">바람술</button></nav></footer>
+</main>
+<script src="worlds/joseon/world.js"></script>
+<script src="engine/canvas.js"></script>
+<script src="worlds/joseon/art.js"></script>
+<script src="worlds/joseon/actors.js"></script>
+<script src="engine/game.js"></script>
+</html>
