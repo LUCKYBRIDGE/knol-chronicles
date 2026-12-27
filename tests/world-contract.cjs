@@ -1,0 +1,55 @@
+const assert = require('node:assert/strict')
+const scene = require('../docs/world/inn.json')
+const {compile} = require('../docs/world/reference.cjs')
+const actor = require('../characters/woochi/runtime/woochi.json')
+const model = compile(scene)
+assert.deepEqual([actor.cell,actor.origin,actor.directions.length,actor.impact],[112,[56,98],8,[9,23,56]])
+assert.deepEqual(model.project(12,100,30),[12,15])
+assert.deepEqual(model.ground(...model.project(-13,100)),[-13,100])
+function scenario(profile) {
+  const s = model.open()
+  s.setRain(1)
+  const sample = () => s.at(80,60)
+  const normal = sample()
+  assert.deepEqual(normal,{tags:['lightBlock','rainCover','shadow'],rain:0})
+  assert.equal(s.at(160,60).rain,1)
+  assert.ok(s.at(12,12).tags.includes('solid'))
+  assert.deepEqual(s.damage('inn.post',29),[])
+  assert.deepEqual(s.damage('inn.post',1),['inn.post','inn.eave'])
+  const broken = sample()
+  assert.deepEqual(broken,{tags:['rubble','solid'],rain:1})
+  assert.deepEqual(s.damage('inn.post',2),[])
+  const fx = s.visuals(profile,200)
+  assert.equal(fx.shards,scene.profiles[profile].shards)
+  assert.equal(fx.drops,scene.profiles[profile].drops)
+  const save = JSON.parse(JSON.stringify(s.snapshot()))
+  assert.deepEqual(save.changes,[['inn.post',0]])
+  const copy = model.open(save)
+  assert.deepEqual(copy.at(80,60),broken)
+  copy.repair('inn.post')
+  assert.deepEqual(copy.at(80,60),normal)
+  s.damage('inn.eave',50)
+  s.repair('inn.post')
+  assert.deepEqual(sample(),broken)
+  s.repair('inn.eave')
+  assert.deepEqual(sample(),normal)
+  assert.ok(s.at(191,41).tags.includes('solid'))
+  s.damage('inn.jar',10)
+  assert.deepEqual(s.at(191,41).tags,['chips'])
+  return {normal,broken,save,end:s.snapshot()}
+}
+const baseline = scenario('economy')
+for (const p of ['standard','high']) assert.deepEqual(scenario(p),baseline)
+const save = baseline.save
+for (const bad of [{revision:2},{schema:2},{world:'elsewhere'},{rain:-1},
+  {changes:[['missing',0]]},{changes:[['inn.post',31]]},{changes:[...save.changes,...save.changes]}]) {
+  assert.throws(() => model.open({...save,...bad}))
+}
+for (const [key,patch] of [['cycle',{supports:['inn.eave'],minimum:1}],
+  ['unknown',{supports:['missing']}],['duplicate',{id:'inn.jar'}]]) {
+  const invalid = structuredClone(scene)
+  Object.assign(invalid.parts[1],patch)
+  assert.throws(() => compile(invalid),new RegExp(key))
+}
+assert.throws(() => model.open().damage('inn.post',0))
+console.log('World contract passed: projection, Woochi, supports, weather, repair, saves, three quality profiles')

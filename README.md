@@ -37,3 +37,9 @@
 [제작 및 인수인계](characters/woochi/README.md) · [제작 엔진](characters/woochi/source) · [게임용 시트](characters/woochi/runtime) · [비교 영상](characters/woochi/compare.mp4)
 
 저장소를 내려받아 characters/woochi/woochi-rig.html을 브라우저로 열면 8방향 동작을 확인할 수 있다. 기존 솔내장 미션과 별도로 관리한다.
+
+## 차세대 월드 설계 · 전우치
+
+[설계와 개발 순서](docs/world/README.md) · [제작 규격과 에디터](docs/world/authoring.md) · [성능 예산과 기기 검증](docs/world/performance.md)
+
+Node.js 20 이상에서 `node tests/world-contract.cjs`로 솔내장 주막의 파괴·복원과 품질별 결과 일치를 확인한다. 이 예제는 설계 검증용이며 현재 플레이 화면과 저장 데이터에 연결하지 않았다.

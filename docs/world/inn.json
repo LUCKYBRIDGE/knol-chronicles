@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "world": "joseon.inn-study",
+  "revision": 1,
+  "depth": 0.45,
+  "profiles": {
+    "economy": { "fps": 30, "textureMiB": 128, "drops": 50, "shards": 15, "lights": 2 },
+    "standard": { "fps": 60, "textureMiB": 256, "drops": 150, "shards": 40, "lights": 6 },
+    "high": { "fps": 60, "textureMiB": 256, "drops": 350, "shards": 100, "lights": 12 }
+  },
+  "parts": [
+    {"id":"inn.eave","material":"tile","hp":50,"rect":[0,0,160,96],"height":135,
+     "supports":["inn.post"],"minimum":1,"intact":["rainCover","lightBlock","shadow"],"broken":["rubble","solid"]},
+    {"id":"inn.post","material":"wood","hp":30,"rect":[8,8,16,16],"height":0,
+     "supports":[],"minimum":0,"intact":["solid","shadow"],"broken":[]},
+    {"id":"inn.jar","material":"ceramic","hp":10,"rect":[190,40,32,32],"height":0,
+     "supports":[],"minimum":0,"intact":["solid","shadow"],"broken":["chips"]}
+  ]
+}
