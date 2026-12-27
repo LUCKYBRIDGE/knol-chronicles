@@ -115,9 +115,22 @@ function render(dir,pose,angle){
     poly([b,m,r,[mix(l[0],r[0],.25),mix(l[1],r[1],.25)]],a<0?jade:shade,null)
     line([m,[mix(m[0],l[0],.88),mix(m[1],l[1],.88)]],a<0?'#c3d9b7':green,1)
   }
-  const chest=body(0,8,31),l=body(-9,5,45),r=body(9,5,45)
-  if(cos(yaw+T)>0){
-   line([l,chest,r],dark,6);line([l,chest,r],ivory,3)
+  // Follow the changing chest radius and wrap the collar across the waist.
+  const chestTurn=yaw+T,front=cos(chestTurn)
+  const panel=(level,a)=>cloth(level,a-yaw-[T,T*.8+R.py*.2,R.py][level])
+  for(const side of [-1,1]){
+   const A=a=>panel(1,side*a),B=a=>panel(2,side*a)
+   poly([A(1.42),A(.82),B(.2),B(.53)],side<0?'#abd1ac':shade,null)
+   poly([A(1.39),B(.64),B(1.18)],side>0?dark:jade,null)
+   line([A(1.11),B(.49)],side<0?'#c7dfbd':jade,1)
+  }
+  if(front>0){
+   const lapel=(a,b)=>{line([a,b],dark,5.1);line([a,b],ivory,2.8)}
+   const join=body(.3,8.2,35.6)
+   if(sin(chestTurn)<.52)lapel(body(-6,6,43),join)
+   if(sin(chestTurn)>-.52)lapel(body(6,6,43),body(-3.6,7,30))
+  }else{
+   line([panel(0,-.54),panel(1,0),panel(0,.54)],jade,1.5)
   }
   const belt=[]
   for(let i=-8;i<=8;i++)belt.push(cloth(2,i*PI/16-yaw-R.py))
@@ -156,7 +169,7 @@ function render(dir,pose,angle){
   const [px,py]=p,[ex,ey]=e,[hx,hy]=t
   const baseDepth=.55*p[2]+.45*e[2]-center[2]
   const foreDepth=.46*e[2]+.54*t[2]-center[2]
-  const upperZ=baseDepth+center[2]>head[2]+6?6.2:baseDepth>0?3.2:-3
+  const upperZ=baseDepth>0?3.2:-3
   const lowerZ=foreDepth+center[2]>head[2]+4?7:foreDepth>0?5.5:-2
   const X=hx-ex,Y=hy-ey,dist=hypot(X,Y)
   const ux=X/max(.1,dist),uy=Y/max(.1,dist)
@@ -164,17 +177,71 @@ function render(dir,pose,angle){
   const lag=project(cuffs[(i+1)/2])
   const tail=[ex+X*.18+(lag[0]-56)*.74,ey+Y*.18+7.8-.19*dist+(lag[1]-98)*.73]
   const pt=(a,b,r)=>[mix(a[0],b[0],r),mix(a[1],b[1],r)]
-  const shoulder=pt(p,neck,.26)
+  const shoulder=pt(p,neck,.28)
+  const profileView=abs(sin(yaw+T))
+  const radius=5.4-.75*profileView
+  const gripZ=t[2]>head[2]+3?14:t[2]>center[2]?5.7:-1.1
   const high=[ex-.7,ey-2.5],fold=pt(tail,cuff,.48)
-  // Lay down the shared silhouette first, then paint through the elbow.
+  // Sweep the same fabric from the neckline over the deltoid to the elbow.
+  // The inner edge stops at the axilla, leaving the yoke open to the bodice.
+  // The armhole is internal to the tunic. Preserve the full outline only
+  // outside the chest or where the elbow has crossed in front of it.
+  function outline(end){
+    const hull=[]
+    for(const sign of [-1,1]){
+      for(const k of sign<0?[0,1,2]:[2,1,0])
+        hull.push(cloth(k,sign*1.57-yaw-[T,T*.8+R.py*.2,R.py][k]))
+    }
+    const clip=outer=>{
+      c.beginPath()
+      if(outer)c.rect(-10,-10,135,135)
+      hull.forEach(([x,y],j)=>j?c.lineTo(x,y):c.moveTo(x,y))
+      c.closePath();c.clip('evenodd')
+    }
+    c.save();clip(true);sweep(root,p,end,ink,2*radius+2.65);c.restore()
+    if(upperZ<0)return
+    c.save();clip(false)
+    const depth=c.createRadialGradient(root[0],root[1],1,root[0],root[1],14)
+    depth.addColorStop(0,jade);depth.addColorStop(.4,shade)
+    depth.addColorStop(.78,shade);depth.addColorStop(1,ink)
+    sweep(root,p,end,depth,2*radius+2.45)
+    c.restore()
+  }
+  const D=hypot(ex-px,ey-py),dx=(ex-px)/max(.01,D)
+  const side=i*cos(yaw+T),outward=side*dx
+  const root=pt(shoulder,body(i*6,0,41),.46)
+  const underarm=pt(body(i*8.4,0,35.4),[px,py+5.8],.52)
+  const crown=[root[0],root[1]-4.7]
+  const bend=pt(p,e,.46)
+  const across=min(1,max(0,(.24-outward)*1.55))
+  const light=side>0?'#93bba2':green
+  function sweep(a,b,d,color,width){
+   c.beginPath();c.moveTo(a[0],a[1]);c.quadraticCurveTo(b[0],b[1],d[0],d[1])
+   c.strokeStyle=color;c.lineWidth=width;c.stroke()
+  }
   function upper(edge){
-    const path=[shoulder,p,pt(e,tail,.12)]
-    if(edge){line(path,ink,13.6);return}
-    line(path,jade,10.9)
-    line([shoulder,[px-.6,py-.8],high],green,8.1)
-    const under=pt(e,tail,.5)
-    poly([pt(p,e,.12),under,pt(high,cuff,.12)],jade,null)
-    line([pt(shoulder,p,.4),pt(p,high,.71)],'#c1dbb9',1.25)
+    const end=pt(e,tail,.15)
+    const top=[px,py-1.05]
+    if(edge){
+      outline(end)
+      return
+    }
+    // Extend the existing chest colour through the inside of the shoulder.
+    // A soft diagonal fold replaces the closed outline around the joint.
+    sweep(root,p,end,jade,2*radius)
+    const inside=pt(root,neck,.23)
+    const pit=pt(underarm,pt(p,e,.35),.26+.36*across)
+    const shadow=pt(bend,tail,.32)
+    if(upperZ>0){
+      poly([inside,crown,top,shadow,pit,underarm],jade,null)
+      sweep(inside,root,pt(p,e,.26),light,6.6)
+      poly([underarm,pt(root,p,.45),pit,shadow],jade,null)
+      poly([pt(underarm,p,.05),pt(p,e,.23),shadow],shade,null)
+    }
+    sweep(root,top,high,green,2*radius-2.55)
+    const ridge=pt(root,crown,.36)
+    sweep(ridge,[px,py-2.15],pt(high,top,.18),'#c5dfbd',1.28)
+    poly([pt(p,e,.25),pt(e,tail,.53),pt(high,cuff,.15)],jade,null)
   }
   function lower(edge){
     const path=[e,pt(e,tail,.58),pt(fold,cuff,.16),cuff]
@@ -200,9 +267,14 @@ function render(dir,pose,angle){
       oval(0,0,1.68+depthRatio*2.85,5.35,ivory,dark,1.05)
       oval(.65,0,.65+depthRatio*2.25,3.8,jade)
     })
-    oval(hx,hy,3.4,3.2,skin,ink)
-    line([[hx-1.7,hy-.6],[hx-.4,hy-1.45]],'#ffe0ae',1)
   }
+  // Wrist and fan share a depth decision, independent of the elbow.
+  layer(gripZ,()=>{
+    if(i<0)return
+    oval(hx,hy,3.5,3.25,skin,ink)
+    oval(hx+.3,hy+1.32,2.42,1.16,'#d88e61')
+    line([[hx-1.7,hy-.6],[hx-.4,hy-1.45]],'#ffe0ae',1)
+  })
   // Only split when the foremost part must cross the face or trunk.
   // In both passes keep the inner elbow free of circular contour lines.
   const plane=z=>z<0?-1:z>6?1:0
@@ -242,7 +314,10 @@ function render(dir,pose,angle){
    line([[3,0],[rad-1,0]],ivory,.9)
    line([[rad-2,-1],[rad-2,1]],wine,1.25)
  }line([[-3,0],[3,0]],'#643828',2.5)
-  oval(0,0,3.4,3.2,skin,ink,1.35);line([[.3,-1],[2,-.5]],'#b56a44',.8)
+  oval(0,0,3.5,3.2,skin,ink,1.35)
+  oval(-.6,1.45,2.35,1.02,'#d88e61')
+  line([[.05,-1.55],[1.52,-.6],[1.12,.72]],'#ad6542',1)
+  line([[-1.95,-.65],[-.81,-1.54]],'#ffe7ba',1.1)
  }))
  jobs.sort((a,b)=>a.depth-b.depth).forEach(job=>job.fn())
  return F

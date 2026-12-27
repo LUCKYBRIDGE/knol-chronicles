@@ -26,9 +26,9 @@ actor.json의 head.registration은 S부터 SE까지 각 방향의 목 맞춤 오
 
 이전 버전과 비교하려면 빌드 후 source에서 node compare.cjs 이전경로/woochi-combo.png 를 실행해 출력되는 RGBA 원시 스트림을 FFmpeg에 960×840, 60fps로 전달한다. 이전 시트는 별도다.
 
-## 인수인계 · 팔꿈치와 손목의 옷감 보정판
+## 인수인계 · 어깨와 소매 연결 개선판
 
-현재 작업 기준은 이 폴더다. [직전 버전](https://github.com/LUCKYBRIDGE/knol-chronicles/tree/945f96102778450d9677f7b910d379c995e20b66/characters/woochi)과 비교할 수 있다. compare.mp4는 왼쪽이 직전, 오른쪽이 현재다. frames.zip은 8방향 × 111장 편집용 PNG다. 기존 마을 게임에는 아직 연결하지 않았다.
+현재 작업 기준은 이 폴더다. [직전 버전](https://github.com/LUCKYBRIDGE/knol-chronicles/tree/256bad46df26631057c6c4672872e84bab399d6f/characters/woochi)과 비교할 수 있다. compare.mp4는 왼쪽이 어깨 작업 직전의 로컬 수정본(refined), 오른쪽이 현재다. 왼쪽은 직전 GitHub 커밋 이후 옷깃과 손을 조정한 상태다. frames.zip은 8방향 × 111장 편집용 PNG다. 기존 마을 게임에는 아직 연결하지 않았다.
 
 - source/render.cjs의 sleeve에서 어깨부터 소맷단까지 외곽을 먼저 그리고 안쪽을 채운다. 팔이 몸통 또는 머리 앞뒤로 교차할 때는 가림 순서를 위해 나누어 그린다. 옆모습과 팔이 겹치는 프레임에 일부 경계가 남을 수 있다.
 - 옷자락의 주름은 cloth 표면을 따른다. 얼굴 원화는 source/heads.png다. 관절이나 의상을 바꿀 때 이 원화와 기준점을 유지한다.
@@ -43,7 +43,7 @@ cd ..
 zip -qr frames.zip frames
 ```
 
-compare.mp4는 빌드와 별개다. 직전 커밋을 다른 폴더에 받아 같은 방식으로 빌드한 뒤 source에서 다음을 실행한다. 한글 글꼴과 FFmpeg가 필요하다.
+compare.mp4는 빌드와 별개다. 비교하려는 버전을 다른 폴더에서 빌드한 뒤 source에서 다음을 실행한다. 한글 글꼴과 FFmpeg가 필요하다.
 
 ```sh
 node compare.cjs /path/to/previous/woochi-combo.png | ffmpeg -y -f rawvideo -pix_fmt rgba -s 960x840 -r 60 -i - -pix_fmt yuv420p -c:v libx264 -crf 19 -movflags +faststart ../compare.mp4
@@ -55,3 +55,12 @@ node compare.cjs /path/to/previous/woochi-combo.png | ffmpeg -y -f rawvideo -pix
 - source/render.cjs의 bridge는 팔이 앞뒤로 겹칠 때 팔꿈치 안쪽의 외곽선을 덮는다. 소맷단은 화면에 투영된 팔 길이에 따라 타원 폭이 변한다. 소매가 부채에 가려지는 동작은 의도한 것이다.
 - 도포 주름은 허리 회전을 일부 따라간다. 호리병은 가까운 팔 뒤에 두고 바지 아랫부분과 신발을 다듬었다. 골격, 타격 시점, 시트 규격은 직전 버전과 동일하다.
 - 검수할 때는 정면 2타에서 소매 안쪽, 좌우 3타에서 얼굴과 부채가 겹치는 구간, 뒤쪽 3타 복귀에서 허리 주름을 확인한다. 깊이 순서는 근사값을 사용한다.
+
+## 어깨와 소매 연결
+
+![정면과 측면, 후면의 수정 전후](shoulder.png)
+
+- 목둘레부터 팔꿈치까지 곡선으로 잇고 몸판과 소매가 겹치는 안쪽 선을 옷감의 그늘로 처리했다. 팔을 가슴 앞으로 당기면 겨드랑이 주름의 위치도 달라진다.
+- 옷깃은 가슴을 가로질러 허리로 이어진다. 부채와 쥔 손은 같은 깊이에서 그린다.
+- [비교 영상](compare.mp4)과 [오프라인 뷰어](woochi-rig.html)에서 확인할 수 있다. 뷰어는 내려받아 브라우저로 연다.
+- 8방향 888칸과 연격 624프레임, 복귀 24개를 검사했다. 공격 판정과 대기 자세 번호는 그대로 유지했다.
