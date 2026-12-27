@@ -1,7 +1,7 @@
 const {createCanvas,loadImage}=require('@napi-rs/canvas')
 async function video(){
  const atlas=await loadImage('../woochi-combo.png')
- const old=await loadImage(process.argv[2]||'../../natural/woochi-combo.png')
+ const old=await loadImage(process.argv[2]||'../../tailored/woochi-combo.png')
  const frame=createCanvas(960,840),g=frame.getContext('2d')
  g.imageSmoothingEnabled=false
  const text=(s,x,y,n,f='#f5e9c9')=>{g.font='bold '+n+'px "Noto Sans CJK KR",sans-serif';g.fillStyle=f;g.fillText(s,x,y)}

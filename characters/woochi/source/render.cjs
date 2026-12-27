@@ -58,12 +58,18 @@ function render(dir,pose,angle){
   const [hip,knee,foot]=R.legs[(i+1)/2].map(project)
   layer(-50+foot[2],()=>{
    line([hip,knee,foot],ink,10);line([hip,knee,foot],mid,7)
-   line([knee,foot],ivory,5)
+   const calf=r=>[mix(knee[0],foot[0],r),mix(knee[1],foot[1],r)]
+   line([knee,calf(.58)],ink,11.3);line([knee,calf(.58)],mid,8.5)
+   line([knee,calf(.49),foot],ivory,5)
+   line([calf(.71),calf(.8)],dark,8.4)
    let [fx,fy]=foot,tip=fx-4*sin(yaw)+1.4*i
-   oval(tip,fy,5.2+abs(sin(yaw)),2.7,ivory,ink)
-   oval(fx,fy-2,4.6,2.7,ink)
-   oval(tip,fy-1.2,5,2.05,'#383042',ink,1)
-   line([[tip-3,fy-1],[tip-.5,fy-1.6]],'#746277',.95)
+   const midfoot=(tip+fx)/2
+   const shoe=5.45+.7*abs(sin(yaw))
+   local(midfoot,fy,-.07*i,()=>{
+     oval(0,-.7,shoe,3.25,ivory,ink,1.55)
+     oval(0,-1.95,shoe-.18,2.42,'#383042',ink,1.05)
+   })
+   line([[midfoot-3,fy-1],[midfoot-.5,fy-1.6]],'#746277',.95)
   })
  }
  // Robe panels are swept around the moving waist. Hem trails the hips.
@@ -102,9 +108,10 @@ function render(dir,pose,angle){
   }
   // Narrow folds converge at the sash and fan out into the moving hem.
   for (const a of [-1.04,-.59,.62,1.05]){
-    const angle=a-yaw
-    const surface=(k,d)=>cloth(k,angle+d-[T,T*.8+R.py*.2,R.py,R.py*.85,R.py*.62][k])
+    const angle=a-yaw+.43*R.py
+    const surface=(k,d)=>cloth(k,angle+d-R.py+.04*(k-2)*a)
     const b=surface(2,0),m=surface(3,.02),l=surface(4,-.09),r=surface(4,.09)
+    if(Math.cos(angle+yaw-.38*R.py)<.21)continue
     poly([b,m,r,[mix(l[0],r[0],.25),mix(l[1],r[1],.25)]],a<0?jade:shade,null)
     line([m,[mix(m[0],l[0],.88),mix(m[1],l[1],.88)]],a<0?'#c3d9b7':green,1)
   }
@@ -125,7 +132,7 @@ function render(dir,pose,angle){
   }
  })
  const g=body(10,3,27,.72)
- layer(g[2]-center[2]+2,()=>local(g[0],g[1],-(pend[0]*cos(yaw)-pend[1]*sin(yaw))*.14,()=>{
+ layer(g[2]-center[2]>-2?2.5:-3.5,()=>local(g[0],g[1],-(pend[0]*cos(yaw)-pend[1]*sin(yaw))*.14,()=>{
    line([[0,-4],[0,4]],ink,2);oval(0,4,3.6,4,'#c26b15',ink);oval(-.8,3.6,2.3,2.7,'#ffa827')
    oval(0,-.2,2.3,2,'#ef9318',ink,1);oval(-1,3,1,1,'#ffe27e')
  }))
@@ -155,24 +162,25 @@ function render(dir,pose,angle){
   const ux=X/max(.1,dist),uy=Y/max(.1,dist)
   const cuff=[hx-ux*min(dist*.45,3.8),hy-uy*min(dist*.45,3.8)]
   const lag=project(cuffs[(i+1)/2])
-  const tail=[ex+(lag[0]-56)*.86,ey+7+min(3,dist*.25)+(lag[1]-98)*.85]
-  const rim=[[-uy,ux],[uy,-ux]].map(([a,b])=>[cuff[0]+a*5.7,cuff[1]+b*5.7])
+  const tail=[ex+X*.18+(lag[0]-56)*.74,ey+Y*.18+7.8-.19*dist+(lag[1]-98)*.73]
   const pt=(a,b,r)=>[mix(a[0],b[0],r),mix(a[1],b[1],r)]
-  const shoulder=pt(p,neck,.22)
+  const shoulder=pt(p,neck,.26)
   const high=[ex-.7,ey-2.5],fold=pt(tail,cuff,.48)
   // Lay down the shared silhouette first, then paint through the elbow.
   function upper(edge){
-    const path=[shoulder,p,e,pt(e,tail,.4)]
+    const path=[shoulder,p,pt(e,tail,.12)]
     if(edge){line(path,ink,13.6);return}
     line(path,jade,10.9)
     line([shoulder,[px-.6,py-.8],high],green,8.1)
-    line([pt(shoulder,p,.4),pt(p,high,.6)],'#c1dbb9',1.45)
+    const under=pt(e,tail,.5)
+    poly([pt(p,e,.12),under,pt(high,cuff,.12)],jade,null)
+    line([pt(shoulder,p,.4),pt(p,high,.71)],'#c1dbb9',1.25)
   }
   function lower(edge){
-    const path=[e,pt(e,tail,.62),pt(fold,cuff,.14),cuff]
+    const path=[e,pt(e,tail,.58),pt(fold,cuff,.16),cuff]
     if(edge){
       line(path,ink,12.4);line([e,cuff],ink,12.6)
-      line([tail,fold,cuff],ink,6.1)
+      line([tail,fold,cuff],ink,5.6)
       return
     }
     line(path,jade,9.5);line([e,cuff],jade,9.8)
@@ -180,18 +188,33 @@ function render(dir,pose,angle){
     line([pt(e,tail,.55),pt(fold,cuff,.16),cuff],jade,7)
     line([high,pt(high,cuff,.56),cuff],green,6.3)
     poly([pt(e,tail,.3),pt(tail,fold,.48),pt(cuff,high,.28)],green,null)
-    line([pt(high,cuff,.23),pt(high,cuff,.77)],'#c5dfbd',1.2)
-    if(dist>4){line(rim,dark,4.1);line(rim,ivory,2.4)}
-    else oval(...cuff,4.8,4.6,ivory,dark)
+    // A narrowing crease runs down from the wrist as the elbow bends.
+    const compression=1-min(1,hypot(hx-px,hy-py)/26)
+    const low=pt(e,tail,.86)
+    poly([low,pt(low,cuff,.42),pt(cuff,high,.27)],jade,null)
+    poly([pt(tail,e,.14),pt(tail,fold,.72),pt(cuff,e,.2+.54*compression)],shade,null)
+    line([pt(high,cuff,.06),pt(high,cuff,.71)],'#c5dfbd',1.15)
+    // Round the opening continuously as the wrist turns towards the camera.
+    const depthRatio=max(0,1-dist/13.5)
+    local(...cuff,Math.atan2(Y,X),()=>{
+      oval(0,0,1.68+depthRatio*2.85,5.35,ivory,dark,1.05)
+      oval(.65,0,.65+depthRatio*2.25,3.8,jade)
+    })
     oval(hx,hy,3.4,3.2,skin,ink)
     line([[hx-1.7,hy-.6],[hx-.4,hy-1.45]],'#ffe0ae',1)
   }
+  // Only split when the foremost part must cross the face or trunk.
+  // In both passes keep the inner elbow free of circular contour lines.
   const plane=z=>z<0?-1:z>6?1:0
+  function bridge(){
+    line([pt(p,e,.66),e,pt(e,cuff,.35)],jade,8.3)
+    line([pt([px-.6,py-.8],high,.69),high,pt(high,cuff,.38)],green,5.8)
+  }
   if(plane(upperZ)===plane(lowerZ)){
-    layer(lowerZ,()=>{upper(true);lower(true);upper(false);lower(false)})
+    layer(lowerZ,()=>{upper(true);lower(true);upper(false);bridge();lower(false)})
   }else{
-    layer(upperZ,()=>{upper(true);upper(false)})
-    layer(lowerZ,()=>{lower(true);lower(false)})
+    layer(upperZ,()=>{upper(true);upper(false);if(upperZ>lowerZ)bridge()})
+    layer(lowerZ,()=>{lower(true);if(lowerZ>upperZ)bridge();lower(false)})
   }
  }
  sleeve(1,R.arms[1])

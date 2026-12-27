@@ -26,9 +26,9 @@ actor.json의 head.registration은 S부터 SE까지 각 방향의 목 맞춤 오
 
 이전 버전과 비교하려면 빌드 후 source에서 node compare.cjs 이전경로/woochi-combo.png 를 실행해 출력되는 RGBA 원시 스트림을 FFmpeg에 960×840, 60fps로 전달한다. 이전 시트는 별도다.
 
-## 인수인계 · 소매와 도포 개선판
+## 인수인계 · 팔꿈치와 손목의 옷감 보정판
 
-현재 작업 기준은 이 폴더다. [직전 버전](https://github.com/LUCKYBRIDGE/knol-chronicles/tree/342615717af1710f8ca27e8e58a63aee228f896c/characters/woochi)과 비교할 수 있다. compare.mp4는 왼쪽이 직전, 오른쪽이 현재다. frames.zip은 8방향 × 111장 편집용 PNG다. 기존 마을 게임에는 아직 연결하지 않았다.
+현재 작업 기준은 이 폴더다. [직전 버전](https://github.com/LUCKYBRIDGE/knol-chronicles/tree/945f96102778450d9677f7b910d379c995e20b66/characters/woochi)과 비교할 수 있다. compare.mp4는 왼쪽이 직전, 오른쪽이 현재다. frames.zip은 8방향 × 111장 편집용 PNG다. 기존 마을 게임에는 아직 연결하지 않았다.
 
 - source/render.cjs의 sleeve에서 어깨부터 소맷단까지 외곽을 먼저 그리고 안쪽을 채운다. 팔이 몸통 또는 머리 앞뒤로 교차할 때는 가림 순서를 위해 나누어 그린다. 옆모습과 팔이 겹치는 프레임에 일부 경계가 남을 수 있다.
 - 옷자락의 주름은 cloth 표면을 따른다. 얼굴 원화는 source/heads.png다. 관절이나 의상을 바꿀 때 이 원화와 기준점을 유지한다.
@@ -48,3 +48,10 @@ compare.mp4는 빌드와 별개다. 직전 커밋을 다른 폴더에 받아 같
 ```sh
 node compare.cjs /path/to/previous/woochi-combo.png | ffmpeg -y -f rawvideo -pix_fmt rgba -s 960x840 -r 60 -i - -pix_fmt yuv420p -c:v libx264 -crf 19 -movflags +faststart ../compare.mp4
 ```
+
+## 이번 수정에서 확인할 부분
+
+- 소매의 관성은 팔꿈치 68%, 손목 32% 지점의 속도를 기준으로 계산한다. source/dynamics.cjs의 cuff 항목에서 조절한다.
+- source/render.cjs의 bridge는 팔이 앞뒤로 겹칠 때 팔꿈치 안쪽의 외곽선을 덮는다. 소맷단은 화면에 투영된 팔 길이에 따라 타원 폭이 변한다. 소매가 부채에 가려지는 동작은 의도한 것이다.
+- 도포 주름은 허리 회전을 일부 따라간다. 호리병은 가까운 팔 뒤에 두고 바지 아랫부분과 신발을 다듬었다. 골격, 타격 시점, 시트 규격은 직전 버전과 동일하다.
+- 검수할 때는 정면 2타에서 소매 안쪽, 좌우 3타에서 얼굴과 부채가 겹치는 구간, 뒤쪽 3타 복귀에서 허리 주름을 확인한다. 깊이 순서는 근사값을 사용한다.

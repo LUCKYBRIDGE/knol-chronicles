@@ -30,9 +30,9 @@ function step(state,p,envelope){
  const pend=solve('weight',[force[0]*2+turn*10,force[1]*2,0],cfg.pendantSpring,.36,3.4)
  const hem=solve('hem',[force[0]*4+turn*18,force[1]*3,turn*1.7],cfg.hemSpring,.54,6)
  const cuffs=R.arms.map((chain,i)=>{
-  const elbow=chain[1],dv=sub(elbow,state['el'+i]??elbow)
+  const elbow=mix(chain[1],chain[2],.32),dv=sub(elbow,state['el'+i]??elbow)
   state['el'+i]=elbow
-  return solve('cuff'+i,scale(dv,-1.5),cfg.sleeveSpring,.49,5.2)
+  return solve('cuff'+i,scale(dv,-1.25),cfg.sleeveSpring,.59,4.4)
  })
  const ribbons=[-1,1].map((side,index)=>{
   let key='ribbon'+index
