@@ -100,6 +100,14 @@ function render(dir,pose,angle){
     line([cloth(k,a),cloth(k+1,a)],ink,1.6)
    }
   }
+  // Narrow folds converge at the sash and fan out into the moving hem.
+  for (const a of [-1.04,-.59,.62,1.05]){
+    const angle=a-yaw
+    const surface=(k,d)=>cloth(k,angle+d-[T,T*.8+R.py*.2,R.py,R.py*.85,R.py*.62][k])
+    const b=surface(2,0),m=surface(3,.02),l=surface(4,-.09),r=surface(4,.09)
+    poly([b,m,r,[mix(l[0],r[0],.25),mix(l[1],r[1],.25)]],a<0?jade:shade,null)
+    line([m,[mix(m[0],l[0],.88),mix(m[1],l[1],.88)]],a<0?'#c3d9b7':green,1)
+  }
   const chest=body(0,8,31),l=body(-9,5,45),r=body(9,5,45)
   if(cos(yaw+T)>0){
    line([l,chest,r],dark,6);line([l,chest,r],ivory,3)
@@ -141,42 +149,50 @@ function render(dir,pose,angle){
   const [px,py]=p,[ex,ey]=e,[hx,hy]=t
   const baseDepth=.55*p[2]+.45*e[2]-center[2]
   const foreDepth=.46*e[2]+.54*t[2]-center[2]
-  layer(baseDepth+center[2]>head[2]+6?6.2:baseDepth>0?3.2:-3,()=>{
-   line([p,e],ink,13.4);line([p,e],jade,10.5)
-   line([[px-1,py-.7],[ex-1,ey-1.3]],green,7.8)
-   line([[px-1,py-2],[px-2,py-1]],'#d0e5bf',1.8)
-  })
-  layer(foreDepth+center[2]>head[2]+4?7:foreDepth>0?5.5:-2,()=>{
-   const X=hx-ex,Y=hy-ey,dist=hypot(X,Y)
-   const ux=X/max(.1,dist),uy=Y/max(.1,dist)
-   const cuff=[hx-ux*min(dist*.45,3.8),hy-uy*min(dist*.45,3.8)]
-   const lag=project(cuffs[(i+1)/2])
-   const tail=[ex+lag[0]-56,ey+8+min(3,dist*.25)+lag[1]-98]
-   const rim=[[-uy,ux],[uy,-ux]].map(([a,b])=>[cuff[0]+a*6,cuff[1]+b*6])
-   // Rounded folds stay attached even when the forearm points at the camera.
-   const points=[...rim,tail,[tail[0]-3.6,tail[1]-1.3],[tail[0]+3.6,tail[1]-1.3]]
-   for(let j=0;j<10;j++)points.push([ex+5.65*cos(PI*j/5),ey+5.65*sin(PI*j/5)])
-   const half=pts=>{
-    let stack=[]
-    for(let a of pts){
-     while(stack.length>=2){
-      let b=stack.at(-1),d=stack.at(-2)
-      if((b[0]-d[0])*(a[1]-d[1])>(b[1]-d[1])*(a[0]-d[0]))break
-      stack.pop()
-     }
-     stack.push(a)
+  const upperZ=baseDepth+center[2]>head[2]+6?6.2:baseDepth>0?3.2:-3
+  const lowerZ=foreDepth+center[2]>head[2]+4?7:foreDepth>0?5.5:-2
+  const X=hx-ex,Y=hy-ey,dist=hypot(X,Y)
+  const ux=X/max(.1,dist),uy=Y/max(.1,dist)
+  const cuff=[hx-ux*min(dist*.45,3.8),hy-uy*min(dist*.45,3.8)]
+  const lag=project(cuffs[(i+1)/2])
+  const tail=[ex+(lag[0]-56)*.86,ey+7+min(3,dist*.25)+(lag[1]-98)*.85]
+  const rim=[[-uy,ux],[uy,-ux]].map(([a,b])=>[cuff[0]+a*5.7,cuff[1]+b*5.7])
+  const pt=(a,b,r)=>[mix(a[0],b[0],r),mix(a[1],b[1],r)]
+  const shoulder=pt(p,neck,.22)
+  const high=[ex-.7,ey-2.5],fold=pt(tail,cuff,.48)
+  // Lay down the shared silhouette first, then paint through the elbow.
+  function upper(edge){
+    const path=[shoulder,p,e,pt(e,tail,.4)]
+    if(edge){line(path,ink,13.6);return}
+    line(path,jade,10.9)
+    line([shoulder,[px-.6,py-.8],high],green,8.1)
+    line([pt(shoulder,p,.4),pt(p,high,.6)],'#c1dbb9',1.45)
+  }
+  function lower(edge){
+    const path=[e,pt(e,tail,.62),pt(fold,cuff,.14),cuff]
+    if(edge){
+      line(path,ink,12.4);line([e,cuff],ink,12.6)
+      line([tail,fold,cuff],ink,6.1)
+      return
     }
-    return stack.slice(0,-1)
-   }
-   points.sort((a,b)=>a[0]-b[0]||a[1]-b[1])
-   const hull=[...half(points),...half(points.reverse())]
-   poly(hull,jade,ink,1.6)
-   poly(hull.map(([a,b])=>[ex+(a-ex)*.82,ey+(b-ey)*.74-1]),green,null)
-   line([[ex-1,ey-2],[ex+2,ey-2.6]],'#c8dfba',1.3)
-   if(dist>4){line(rim,dark,4.6);line(rim,ivory,2.7)}
-   else oval(...cuff,4.9,4.9,ivory,dark)
-   oval(hx,hy,3.4,3.3,skin,ink)
-  })
+    line(path,jade,9.5);line([e,cuff],jade,9.8)
+    line([tail,fold,cuff],shade,3)
+    line([pt(e,tail,.55),pt(fold,cuff,.16),cuff],jade,7)
+    line([high,pt(high,cuff,.56),cuff],green,6.3)
+    poly([pt(e,tail,.3),pt(tail,fold,.48),pt(cuff,high,.28)],green,null)
+    line([pt(high,cuff,.23),pt(high,cuff,.77)],'#c5dfbd',1.2)
+    if(dist>4){line(rim,dark,4.1);line(rim,ivory,2.4)}
+    else oval(...cuff,4.8,4.6,ivory,dark)
+    oval(hx,hy,3.4,3.2,skin,ink)
+    line([[hx-1.7,hy-.6],[hx-.4,hy-1.45]],'#ffe0ae',1)
+  }
+  const plane=z=>z<0?-1:z>6?1:0
+  if(plane(upperZ)===plane(lowerZ)){
+    layer(lowerZ,()=>{upper(true);lower(true);upper(false);lower(false)})
+  }else{
+    layer(upperZ,()=>{upper(true);upper(false)})
+    layer(lowerZ,()=>{lower(true);lower(false)})
+  }
  }
  sleeve(1,R.arms[1])
  sleeve(-1,R.arms[0])

@@ -25,3 +25,26 @@ Node.js 20 이상에서 source로 이동해 첫 설치 시 npm install을 실행
 actor.json의 head.registration은 S부터 SE까지 각 방향의 목 맞춤 오프셋이다. 화면 오른쪽과 아래가 양수이며 단위는 원본 픽셀이다. 머리 크기는 65로 유지했다. 목과 골반의 투영 위치 차이와 기울기 신호를 이용해 고개 각도를 ±0.075라디안 이내로 제한한다. 목은 옷깃 뒤에 두고 팔과 부채가 머리보다 앞에 있을 때 얼굴을 일부 가린다. 깊이는 부위별 대표값으로 추정하므로 픽셀별 3D 가림과는 차이가 있다.
 
 이전 버전과 비교하려면 빌드 후 source에서 node compare.cjs 이전경로/woochi-combo.png 를 실행해 출력되는 RGBA 원시 스트림을 FFmpeg에 960×840, 60fps로 전달한다. 이전 시트는 별도다.
+
+## 인수인계 · 소매와 도포 개선판
+
+현재 작업 기준은 이 폴더다. [직전 버전](https://github.com/LUCKYBRIDGE/knol-chronicles/tree/342615717af1710f8ca27e8e58a63aee228f896c/characters/woochi)과 비교할 수 있다. compare.mp4는 왼쪽이 직전, 오른쪽이 현재다. frames.zip은 8방향 × 111장 편집용 PNG다. 기존 마을 게임에는 아직 연결하지 않았다.
+
+- source/render.cjs의 sleeve에서 어깨부터 소맷단까지 외곽을 먼저 그리고 안쪽을 채운다. 팔이 몸통 또는 머리 앞뒤로 교차할 때는 가림 순서를 위해 나누어 그린다. 옆모습과 팔이 겹치는 프레임에 일부 경계가 남을 수 있다.
+- 옷자락의 주름은 cloth 표면을 따른다. 얼굴 원화는 source/heads.png다. 관절이나 의상을 바꿀 때 이 원화와 기준점을 유지한다.
+- 저장소 루트에서 다음 순서로 재생성한다. 첫 설치에는 네트워크가 필요하다.
+
+```sh
+cd characters/woochi/source
+npm install
+npm test
+npm run build
+cd ..
+zip -qr frames.zip frames
+```
+
+compare.mp4는 빌드와 별개다. 직전 커밋을 다른 폴더에 받아 같은 방식으로 빌드한 뒤 source에서 다음을 실행한다. 한글 글꼴과 FFmpeg가 필요하다.
+
+```sh
+node compare.cjs /path/to/previous/woochi-combo.png | ffmpeg -y -f rawvideo -pix_fmt rgba -s 960x840 -r 60 -i - -pix_fmt yuv420p -c:v libx264 -crf 19 -movflags +faststart ../compare.mp4
+```
