@@ -30,3 +30,10 @@
 - Node.js에서 node tests/play.cjs 로 미션과 저장을 검증한다. 기본 검사는 렌더링을 모의 처리한다.
 - 선택 사항으로 @napi-rs/canvas가 설치된 개발 환경에서 node tests/play.cjs scene.png 로 캔버스 출력도 확인한다.
 - node build.cjs 로 단일 실행 파일 knol-chronicles.html을 만든다. 소스 수정 후 다시 생성한다.
+
+
+## 전우치 · 부채 3연격
+
+[제작 및 인수인계](characters/woochi/README.md) · [제작 엔진](characters/woochi/source) · [게임용 시트](characters/woochi/runtime) · [비교 영상](characters/woochi/compare.mp4)
+
+저장소를 내려받아 characters/woochi/woochi-rig.html을 브라우저로 열면 8방향 동작을 확인할 수 있다. 기존 솔내장 미션과 별도로 관리한다.

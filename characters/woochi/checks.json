@@ -1,0 +1,58 @@
+{
+  "poses": 111,
+  "bonesChecked": 888,
+  "peak": {
+    "head": {
+      "value": 4.086661,
+      "frame": 53
+    },
+    "shoulderYaw": {
+      "value": 11,
+      "frame": 10
+    },
+    "rearPlant": {
+      "value": 0,
+      "frame": 105
+    },
+    "boneError": {
+      "value": 0,
+      "frame": 111
+    },
+    "Elbow0": {
+      "value": 9.203477,
+      "frame": 10
+    },
+    "Hand0": {
+      "value": 11.877241,
+      "frame": 56
+    },
+    "Elbow1": {
+      "value": 3.866769,
+      "frame": 52
+    },
+    "Hand1": {
+      "value": 6.305058,
+      "frame": 57
+    },
+    "Knee0": {
+      "value": 1.662576,
+      "frame": 24
+    },
+    "Foot0": {
+      "value": 0,
+      "frame": 106
+    },
+    "Knee1": {
+      "value": 2.362706,
+      "frame": 72
+    },
+    "Foot1": {
+      "value": 2.772534,
+      "frame": 6
+    },
+    "footDrift": {
+      "value": 0,
+      "frame": 97
+    }
+  }
+}

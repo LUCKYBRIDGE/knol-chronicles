@@ -1,0 +1,270 @@
+const {createCanvas,loadImage}=require('@napi-rs/canvas')
+const fs=require('fs'),motion=require('./dynamics.cjs')(require('./motion.cjs')),profile=require('./actor.json')
+const dirs=['S','SW','W','NW','N','NE','E','SE']
+const {sin,cos,abs,min,max,round,PI,hypot}=Math
+const ink='#19172a',dark='#263644',mid='#dbbe99',skin='#ffca93'
+const {green,jade,shade,rose,wine,ivory}=profile.garment
+let c,heads
+function poly(p,f,s=ink,w=1.65){
+ c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath()
+ c.fillStyle=f;c.fill()
+ if(s){c.lineWidth=w;c.strokeStyle=s;c.stroke()}
+}
+function line(p,f,w){
+ c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y))
+ c.strokeStyle=f;c.lineWidth=w;c.stroke()
+}
+function oval(x,y,a,b,f,s,w=1.4){
+ c.beginPath();c.ellipse(x,y,a,b,0,0,PI*2);c.fillStyle=f;c.fill()
+ if(s){c.strokeStyle=s;c.lineWidth=w;c.stroke()}
+}
+function local(x,y,r,fn){c.save();c.translate(x,y);c.rotate(r);fn();c.restore()}
+function expression(dir,f,q){
+ // Coordinates in head space. All layers are baked into the same image.
+ const data=[
+ [1.8,-4.4,3,[-2.7,-11.4,1],[6.9,-11.4,-1]],
+ [-5.4,-4.4,2.6,[-9.6,-11,1],[-.8,-11,-1]],
+ [-11.6,-4.5,1.65,[-10.8,-11.5,-1]],null,null,null,
+ [10.4,-4.7,1.5,[10,-11.9,1]],
+ [5.4,-4.6,2.5,[1.1,-11.1,1],[9.7,-11.4,-1]]
+ ][dir]
+ if(!data)return
+ const [x,y,width,...eyes]=data
+ c.save();c.globalAlpha=min(1,f*1.7)
+ oval(x,y,width+.3,1.24,'#ffcd9d')
+ if(q>.2){
+  oval(x,y,width*.68,.32+.92*q,'#451f2c',ink,.55)
+  if(q>.58)line([[x-width*.32,y+.49],[x+width*.32,y+.49]],'#d57963',.78)
+ }else line([[x-width*.7,y+.24],[x,y-.18],[x+width*.7,y+.12]],'#462334',1)
+ for(const [a,b,side] of eyes){
+ const size=dir===0?2.5:1.98
+ line([[a-size*side,b-1.04],[a+size*side,b+.83*f]],ink,.72+f*.48)
+ }
+ c.restore()
+}
+const rig=require("./rig.cjs")
+function render(dir,pose,angle){
+ const [ms,bend,lean,twist,stride,x,z,h,u,v,w,open,wind,reach,lift,focus,shout]=pose
+ const yaw=dir*PI/4,T=twist*PI/180
+ const F=createCanvas(448,448);c=F.getContext('2d');c.scale(4,4);c.lineJoin=c.lineCap='round'
+ function proj(a,b,y){return [56+a*cos(yaw)-b*sin(yaw),98-y+.35*(a*sin(yaw)+b*cos(yaw)),a*sin(yaw)+b*cos(yaw)]}
+ const {hem,pend,cuffs,ribbons}=pose.fx,R=rig(pose),project=q=>proj(...q),mix=(a,b,k)=>a+(b-a)*k
+ function body(a,b,y){return project(R.attach(a,b,y))}
+ const center=body(0,0,31),neck=project(R.neck),head=project(R.head)
+ const jobs=[]
+ function layer(depth,fn){jobs.push({depth,fn})}
+ const legs=[]
+ for(const i of [-1,1]){
+  const [hip,knee,foot]=R.legs[(i+1)/2].map(project)
+  layer(-50+foot[2],()=>{
+   line([hip,knee,foot],ink,10);line([hip,knee,foot],mid,7)
+   line([knee,foot],ivory,5)
+   let [fx,fy]=foot,tip=fx-4*sin(yaw)+1.4*i
+   oval(tip,fy,5.2+abs(sin(yaw)),2.7,ivory,ink)
+   oval(fx,fy-2,4.6,2.7,ink)
+   oval(tip,fy-1.2,5,2.05,'#383042',ink,1)
+   line([[tip-3,fy-1],[tip-.5,fy-1.6]],'#746277',.95)
+  })
+ }
+ // Robe panels are swept around the moving waist. Hem trails the hips.
+ function cloth(level,angle){
+  const [height,rx,rz,k]=[[46,11,7,1],[40,13,8,1],[30,10,7,.72],[20,13,10,.55],[8,17,12,.32]][level]
+  const trail=[0,0,.05,.4,1][level]
+  const t=[T,T*.8+R.py*.2,R.py,R.py*.85,R.py*.62][level]
+  const a=angle+t
+  const axis=R.axis(max(25,height)),lag=R.flutter*trail
+  const X=axis[0]*(1-.52*trail)-sin(a)*rx+lag*.48
+  const Z=axis[1]*(1-.46*trail)+cos(a)*(rz+stride*.22*trail)-abs(lag)*.32
+  const Y=(height>=25?axis[2]:height+(R.base[2]-25)*(1-.82*trail))
+      +trail*(abs(lag)*.33+1.1*cos(angle*4))+R.roll*(-sin(a))*max(0,(height-27)/18)
+  return proj(X+hem[0]*trail*.65,Z+hem[1]*trail*.62,Y+trail*(abs(hem[1])*.38+sin(a*3)*hem[2]))
+ }
+ layer(0,()=>{
+  for(let k=3;k>=0;k--){
+   const parts=[]
+   for(let i=-16;i<16;i++){
+    let a=i*PI/16,b=(i+1)*PI/16,P=[cloth(k,a),cloth(k,b),cloth(k+1,b),cloth(k+1,a)]
+    parts.push({P,i,d:P.reduce((s,p)=>s+p[2],0)})
+   }
+   for(const {P,i} of parts.sort((a,b)=>a.d-b.d)){
+    const j=i<0?-1-i:i
+    const l=sin((i+.5)*PI/16+yaw+T*.6)
+    let f=l<-.52?shade:l<-.04?jade:green
+    if(k>=2&&j<3)f=j===2?dark:j===1?mid:ivory
+    else if(k>=2&&[5,10,14].includes(j))f=l<0?shade:jade
+    poly(P,f,f,.45)
+    if(k===3)line([P[2],P[3]],ink,1.9)
+   }
+   for(const i of [-1,1]){
+    const a=i*PI/2-yaw-[T,T*.4+R.py*.6,R.py*.93,R.py*.74][k]
+    line([cloth(k,a),cloth(k+1,a)],ink,1.6)
+   }
+  }
+  const chest=body(0,8,31),l=body(-9,5,45),r=body(9,5,45)
+  if(cos(yaw+T)>0){
+   line([l,chest,r],dark,6);line([l,chest,r],ivory,3)
+  }
+  const belt=[]
+  for(let i=-8;i<=8;i++)belt.push(cloth(2,i*PI/16-yaw-R.py))
+  line(belt,ink,5.6);line(belt,wine,3.4);line(belt.slice(1,12),rose,2.3)
+  if(cos(yaw+R.py)>.05){
+   const p=body(0,8,30,.7)
+   for(const i of [-1,1]){
+    const strand=ribbons[(i+1)/2].map(project)
+    line(strand,ink,3.7);line(strand,i>0?rose:wine,2)
+   }
+   oval(p[0],p[1],2.7,2.4,rose,ink)
+  }
+ })
+ const g=body(10,3,27,.72)
+ layer(g[2]-center[2]+2,()=>local(g[0],g[1],-(pend[0]*cos(yaw)-pend[1]*sin(yaw))*.14,()=>{
+   line([[0,-4],[0,4]],ink,2);oval(0,4,3.6,4,'#c26b15',ink);oval(-.8,3.6,2.3,2.7,'#ffa827')
+   oval(0,-.2,2.3,2,'#ef9318',ink,1);oval(-1,3,1,1,'#ffe27e')
+ }))
+ // Seat the nape at the collar. Balance the projected spine, not the arm twist.
+ const root=project(R.base),limit=profile.head.tiltLimit
+ const tilt=limit*Math.tanh(((neck[0]-root[0])*.009-sin(yaw)*R.tilt*.003)/limit)
+ const [dx,dy]=profile.head.registration[dir]
+ layer(-.5,()=>{
+  line([body(0,0,40),neck],dark,7)
+  line([body(0,0,40),neck],mid,4)
+ })
+ layer(6,()=>{
+  local(head[0],head[1]+1,tilt,()=>{
+   c.translate(dx,dy)
+   c.drawImage(heads,round(dir%4*443.5),dir<4?0:444,443,443,-profile.head.width/2,-profile.head.top,profile.head.width,profile.head.width)
+   if(focus>.18 && !process.env.NOFACE)expression(dir,focus,shout)
+  })
+ })
+ function sleeve(i,chain){
+  const [p,e,t]=chain.map(project)
+  const [px,py]=p,[ex,ey]=e,[hx,hy]=t
+  const baseDepth=.55*p[2]+.45*e[2]-center[2]
+  const foreDepth=.46*e[2]+.54*t[2]-center[2]
+  layer(baseDepth+center[2]>head[2]+6?6.2:baseDepth>0?3.2:-3,()=>{
+   line([p,e],ink,13.4);line([p,e],jade,10.5)
+   line([[px-1,py-.7],[ex-1,ey-1.3]],green,7.8)
+   line([[px-1,py-2],[px-2,py-1]],'#d0e5bf',1.8)
+  })
+  layer(foreDepth+center[2]>head[2]+4?7:foreDepth>0?5.5:-2,()=>{
+   const X=hx-ex,Y=hy-ey,dist=hypot(X,Y)
+   const ux=X/max(.1,dist),uy=Y/max(.1,dist)
+   const cuff=[hx-ux*min(dist*.45,3.8),hy-uy*min(dist*.45,3.8)]
+   const lag=project(cuffs[(i+1)/2])
+   const tail=[ex+lag[0]-56,ey+8+min(3,dist*.25)+lag[1]-98]
+   const rim=[[-uy,ux],[uy,-ux]].map(([a,b])=>[cuff[0]+a*6,cuff[1]+b*6])
+   // Rounded folds stay attached even when the forearm points at the camera.
+   const points=[...rim,tail,[tail[0]-3.6,tail[1]-1.3],[tail[0]+3.6,tail[1]-1.3]]
+   for(let j=0;j<10;j++)points.push([ex+5.65*cos(PI*j/5),ey+5.65*sin(PI*j/5)])
+   const half=pts=>{
+    let stack=[]
+    for(let a of pts){
+     while(stack.length>=2){
+      let b=stack.at(-1),d=stack.at(-2)
+      if((b[0]-d[0])*(a[1]-d[1])>(b[1]-d[1])*(a[0]-d[0]))break
+      stack.pop()
+     }
+     stack.push(a)
+    }
+    return stack.slice(0,-1)
+   }
+   points.sort((a,b)=>a[0]-b[0]||a[1]-b[1])
+   const hull=[...half(points),...half(points.reverse())]
+   poly(hull,jade,ink,1.6)
+   poly(hull.map(([a,b])=>[ex+(a-ex)*.82,ey+(b-ey)*.74-1]),green,null)
+   line([[ex-1,ey-2],[ex+2,ey-2.6]],'#c8dfba',1.3)
+   if(dist>4){line(rim,dark,4.6);line(rim,ivory,2.7)}
+   else oval(...cuff,4.9,4.9,ivory,dark)
+   oval(hx,hy,3.4,3.3,skin,ink)
+  })
+ }
+ sleeve(1,R.arms[1])
+ sleeve(-1,R.arms[0])
+ const hand=project(R.arms[0][2])
+ const [hx,hy,depth]=hand
+ let fx=u*cos(yaw)-v*sin(yaw),fy=.35*(u*sin(yaw)+v*cos(yaw))-w
+ const fLen=hypot(fx,fy)
+ const theta=angle,rad=11.4+4.1*min(1,fLen)
+ layer(depth>head[2]+3?15:depth>center[2]?5.8:-1,()=>local(hx,hy,theta,()=>{
+  const spread=.083+open*1.01
+  let points=[]
+  for(let j=0;j<=10;j++){
+   let a=(j/5-1)*spread
+   points.push([rad*cos(a),rad*sin(a)])
+  }
+  poly([[0,0],...points],ivory,ink,1.65)
+  for(let j=0;j<=10;j++){
+   const p=points[j],edge=j===0||j===10
+   if(open>.1||edge)line([[0,0],p],edge?ink:j%2?mid:'#b49a7f',edge?1.4:.8)
+   line([[0,0],[p[0]*.39,p[1]*.39]],ink,1.14)
+  }
+  if(open<.1){
+   poly([[1,-.95],[rad,-1.42],[rad,1.42],[1,.95]],mid,ink,1.3)
+   line([[3,0],[rad-1,0]],ivory,.9)
+   line([[rad-2,-1],[rad-2,1]],wine,1.25)
+ }line([[-3,0],[3,0]],'#643828',2.5)
+  oval(0,0,3.4,3.2,skin,ink,1.35);line([[.3,-1],[2,-.5]],'#b56a44',.8)
+ }))
+ jobs.sort((a,b)=>a.depth-b.depth).forEach(job=>job.fn())
+ return F
+}
+// Project a direction-aware fan axis and smooth through edge-on foreshortening.
+function angles(dir,sequence){
+ const yaw=dir*PI/4
+ // Shortest wrist travel. Use directional guide for views where projection folds over itself.
+ const guide=sequence.map(p=>{
+ const [,,,,,x,z,h,u,v,w]=p
+ const tx=u*cos(yaw)-v*sin(yaw),up=.35*(u*sin(yaw)+v*cos(yaw))-w
+ if(dir===0||dir===4)return Math.atan2(up,tx)
+ const side=sin(yaw)>0?-1:1
+ const outward=side*(.54+.42*v+.18*abs(u))
+ const k=min(1,max(0,(h-43)/10))
+ const axis=outward*(1-k)+k*(dir===2||dir===6?side*z/18:dir===7||dir===1?-.76:.76)
+ return Math.atan2(up*(1-k)-k,axis)
+ })
+ for(let i=1;i<guide.length;i++){
+ while(guide[i]-guide[i-1]>PI)guide[i]-=PI*2
+ while(guide[i]-guide[i-1]<-PI)guide[i]+=PI*2
+ }
+ const at=i=>guide[min(guide.length-1,max(0,i))]
+ const out=guide.map((v,i)=>(at(i-3)+3*at(i-2)+5*at(i-1)+6*v+5*at(i+1)+3*at(i+2)+at(i+3))/24)
+ for(let pass=0;pass<2;pass++){
+ for(let i=1;i<out.length;i++)out[i]=out[i-1]+max(-.59,min(.59,out[i]-out[i-1]))
+ for(let i=out.length-2;i>=0;i--)out[i]=out[i+1]+max(-.59,min(.59,out[i]-out[i+1]))
+ }
+ return out
+}
+async function main(){
+ heads=await loadImage(profile.head.atlas)
+ for(let i=0;i<8;i++){
+ if(process.argv[2]&&!process.argv[2].split(',').includes(dirs[i]))continue
+ const track=angles(i,[motion.Idle[0],...motion.A,...motion.B,...motion.C]).slice(1)
+ const rot={A:track.slice(0,14),B:track.slice(14,32),C:track.slice(32),Idle:angles(i,motion.Idle)}
+ for(const [k,source] of [['R1','A'],['R2','B']])rot[k]=angles(i,[...motion[source].slice(-3),...motion[k]]).slice(3)
+ for(const [key,seq] of Object.entries(motion)){
+ if(process.argv[3]&&!process.argv[3].split(',').includes(key))continue
+ let folder='../frames/'+dirs[i]+'/'+key
+ fs.mkdirSync(folder,{recursive:true})
+ for(let j=0;j<seq.length;j++){
+ let F=(j===seq.length-1&&["C","R1","R2"].includes(key)?render(i,motion.Idle[0],rot.Idle[0]):render(i,seq[j],rot[key][j])),ctx=F.getContext('2d'),data=ctx.getImageData(0,0,448,448)
+ let pixels=new Uint32Array(data.data.buffer,data.data.byteOffset,448*448);let {data:d}=data,low=448,high=0,left=448,right=0
+ let rgba=new Uint8ClampedArray(4)
+ for(let y=0;y<448;y+=4)for(let x=0;x<448;x+=4){
+ let count=0,R=0,G=0,B=0
+ for(let a=0;a<4;a++)for(let b=0;b<4;b++){
+   let o=((y+a)*448+x+b)*4,m=d[o+3]
+   count+=m;R+=m*d[o];G+=m*d[o+1];B+=m*d[o+2]
+ }
+ rgba.set([R/count,G/count,B/count,count/16])
+ if(rgba[3]>107){rgba[3]=255;low=min(y,low);high=max(y,high);left=min(left,x);right=max(right,x)}
+ else rgba.fill(0)
+ const color=rgba[0]|rgba[1]<<8|rgba[2]<<16|rgba[3]<<24; for(let a=0;a<4;a++){let start=(y+a)*448+x; pixels.fill(color,start,start+4)}
+ }
+ if(min(left,444-right,low,444-high)<4)(()=>{throw Error('Clipped sprite '+[dirs[i],key,j+1,left,right,low,high])})()
+ ctx.resetTransform();ctx.putImageData(data,0,0)
+ fs.writeFileSync(folder+'/'+String(j+1).padStart(2,'0')+'.png',F.toBuffer('image/png'))
+ }
+ }
+ }
+}
+main()

@@ -1,0 +1,78 @@
+{
+  "id": "woochi",
+  "unitsPerCell": 112,
+  "bones": {
+    "thigh": 13,
+    "shin": 13,
+    "upper": 13.5,
+    "fore": 13.5,
+    "halfHip": 6,
+    "halfShoulder": 9,
+    "pelvisHeight": 25,
+    "stance": 8
+  },
+  "head": {
+    "atlas": "heads.png",
+    "width": 65,
+    "top": 54,
+    "tiltLimit": 0.075,
+    "registration": [
+      [
+        -1.45,
+        0
+      ],
+      [
+        0.1,
+        0
+      ],
+      [
+        0.8,
+        0.3
+      ],
+      [
+        0.25,
+        -0.3
+      ],
+      [
+        -0.7,
+        -0.35
+      ],
+      [
+        -0.15,
+        -0.2
+      ],
+      [
+        -0.95,
+        0.35
+      ],
+      [
+        0.15,
+        0.1
+      ]
+    ]
+  },
+  "garment": {
+    "green": "#a5c9ac",
+    "jade": "#749e90",
+    "shade": "#4a7374",
+    "ivory": "#fff3d6",
+    "rose": "#9c345e",
+    "wine": "#582146"
+  },
+  "fabric": {
+    "substeps": 5,
+    "sashLinks": 5,
+    "sashDamping": 0.86,
+    "sleeveSpring": 0.22,
+    "pendantSpring": 0.14,
+    "hemSpring": 0.26
+  },
+  "checks": {
+    "epsilon": 0.00001,
+    "maxHandJump": 13,
+    "maxElbowJump": 10,
+    "maxKneeJump": 3.5,
+    "maxHeadJump": 5,
+    "maxTurn": 12
+  }
+}

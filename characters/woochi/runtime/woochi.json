@@ -1,0 +1,57 @@
+{
+  "fps": 60,
+  "cell": 112,
+  "origin": [
+    56,
+    98
+  ],
+  "columns": 12,
+  "rows": 10,
+  "frameIndexBase": 0,
+  "directions": [
+    "S",
+    "SW",
+    "W",
+    "NW",
+    "N",
+    "NE",
+    "E",
+    "SE"
+  ],
+  "clips": {
+    "combo": [
+      0,
+      77
+    ],
+    "first": [
+      0,
+      13
+    ],
+    "second": [
+      14,
+      31
+    ],
+    "third": [
+      32,
+      77
+    ],
+    "exitFirst": [
+      78,
+      93
+    ],
+    "exitSecond": [
+      94,
+      109
+    ],
+    "idle": [
+      110,
+      110
+    ]
+  },
+  "impact": [
+    9,
+    23,
+    56
+  ],
+  "timing": "inclusive ranges, zero-based indices"
+}
