@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>솔내장 · 시대유랑기 맵 공방</title>
+<link rel="stylesheet" href="style.css">
+<header><strong><b>遊</b> 시대유랑기 <small>맵 공방</small></strong>
+<nav id="files"><button id="undo">↶ 취소</button><button id="redo">↷ 다시</button><button id="reset">예제</button><button id="load">열기</button><input hidden id="file" type="file" accept=".json"><button id="save">JSON 저장</button><button hidden id="export">플레이 HTML 저장</button></nav>
+<button class="main" id="play">▶ 시험 플레이</button></header>
+<main>
+<aside id="assets"><h2>지도 구역</h2><div class="pair"><button id="prev">◀</button><span id="zone"></span><button id="next">▶</button></div>
+<button id="extend">＋ 구역 추가</button>
+<h2>배치 도구</h2><div id="palette"></div>
+<h2>표시</h2>
+<label><input type="checkbox" checked id="snap"> 16 단위 맞춤</label>
+<label><input type="checkbox" id="grid"> 격자</label>
+<label><input type="checkbox" checked id="solid"> 충돌 영역</label>
+<label><input type="checkbox" id="cover"> 비 가림</label>
+<label><input type="checkbox" id="route"> 필수 경로</label>
+</aside>
+<section>
+<div class="bar"><h1>솔내장 <small id="mode">편집</small></h1>
+<button id="night" aria-pressed="false">밤</button><button id="rain" aria-pressed="false">비</button><select id="wind" aria-label="바람"><option value="1">바람 →</option><option value="0">고요</option><option value="-1">바람 ←</option></select>
+<select id="angle" aria-label="시점"><option value=".45">시점 A · 0.45</option><option value=".35">시점 B · 0.35</option></select>
+<select id="quality" aria-label="품질"><option value="auto">자동</option><option value="economy">절약</option><option value="standard">표준</option><option value="high">고화질</option></select></div>
+<canvas width="960" height="536" aria-label="솔내장 지도"></canvas>
+<div class="status"><span id="coords"></span><span id="count"></span><span id="memory" title="RGBA 이미지와 캔버스, 편집 이력 추정치. 브라우저 전체 메모리는 제외합니다."></span><span id="fps"></span></div>
+<div id="controls" hidden><button id="attack" class="main">부채 3연격</button><button id="break">기둥 파괴</button><button id="ignite">가까운 곳 점화</button><button id="repair">모두 복원</button><button id="restart">다시 시작</button>
+<button id="persist">진행 저장</button><button id="resume">이어하기</button><button id="previous">이전 기록</button>
+<button id="backup">기록 내보내기</button><button id="import">기록 열기</button><input hidden type="file" id="record" accept=".json"></div>
+<p id="note" role="status"></p><p id="help"></p>
+</section>
+<aside id="inspector"><h2>선택한 배치</h2><select id="objects" aria-label="배치 목록"></select>
+<fieldset id="props"><legend id="name"></legend>
+<div class="pair"><label>X<input id="x" type="number"></label><label>Y<input id="y" type="number"></label></div>
+<label>내구도<input id="hp" type="number" min="1" max="999"></label>
+<label><input id="locked" type="checkbox"> 위치·속성 잠금</label>
+<button id="turn">90° 회전</button><button id="clone">복제</button> <button id="remove">삭제</button>
+</fieldset><h2>부품 구성</h2><div id="parts"></div></aside>
+</main>
+<script id="level">globalThis.initialMap=null</script>
+<script>const W=960,H=536,sceneryScale=1</script>
+<script src="../engine/canvas.js"></script>
+<script src="../worlds/joseon/art.js"></script>
+<script src="../engine/world/rules.js"></script>
+<script src="../engine/world/map.js"></script>
+<script src="../engine/world/climate.js"></script>
+<script src="slots.js"></script>
+<script src="gait.js"></script>
+<script src="scene.js"></script>
+<script src="app.js"></script>
+</html>

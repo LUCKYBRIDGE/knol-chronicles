@@ -1,8 +1,9 @@
 // 정적 풍경은 초기화할 때 한 번만 그린다.
 const canvas=document.querySelector('canvas'), scenery=document.createElement('canvas')
-scenery.width=W*2; scenery.height=H*2
+const backing=typeof sceneryScale==='number'?sceneryScale:2
+scenery.width=W*backing; scenery.height=H*backing
 let c=scenery.getContext('2d'),seed=81
-c.scale(2,2)
+c.scale(backing,backing)
 const {sin,cos,PI}=Math
 const rnd=()=> (seed=seed*16807%2147483647)/2147483647
 

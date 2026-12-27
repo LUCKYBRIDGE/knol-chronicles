@@ -109,5 +109,7 @@ function landscape(){
   }
   tree(30,636,1.48);tree(1062,657,1.58,true)
 }
-landscape()
-c=canvas.getContext('2d')
+if(typeof houses!=='undefined'){
+  landscape()
+  c=canvas.getContext('2d')
+}

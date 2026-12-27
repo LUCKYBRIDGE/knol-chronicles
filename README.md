@@ -2,6 +2,12 @@
 
 시대를 여행하는 로컬 RPG의 첫 그래픽 시제품. 솔내장은 조선을 모티브로 만든 가상의 장터다. ‘내년 봄의 씨앗’은 홍길동을 주인공으로 쓴 창작 미션이다.
 
+## 솔내장 맵 공방
+
+[편집기 열기](editor/index.html) · [사용법과 빌드](editor/README.md) · [월드 설계](docs/world/README.md) · [제작 규격](docs/world/authoring.md) · [성능 예산](docs/world/performance.md)
+
+주막과 장독 등을 배치하고 전우치로 길을 시험한다. `node editor/build.cjs`로 만든 solnae-editor.html에서는 편집한 맵을 플레이용 HTML로 내보낼 수 있다.
+
 ## 실행
 
 압축을 풀고 index.html을 브라우저에서 연다. 별도 설치, 로그인, 서버, 외부 이미지, 네트워크 요청이 없다. 한글 표시는 기기 글꼴을 사용한다.
@@ -37,9 +43,3 @@
 [제작 및 인수인계](characters/woochi/README.md) · [제작 엔진](characters/woochi/source) · [게임용 시트](characters/woochi/runtime) · [비교 영상](characters/woochi/compare.mp4)
 
 저장소를 내려받아 characters/woochi/woochi-rig.html을 브라우저로 열면 8방향 동작을 확인할 수 있다. 기존 솔내장 미션과 별도로 관리한다.
-
-## 차세대 월드 설계 · 전우치
-
-[설계와 개발 순서](docs/world/README.md) · [제작 규격과 에디터](docs/world/authoring.md) · [성능 예산과 기기 검증](docs/world/performance.md)
-
-Node.js 20 이상에서 `node tests/world-contract.cjs`로 솔내장 주막의 파괴·복원과 품질별 결과 일치를 확인한다. 이 예제는 설계 검증용이며 현재 플레이 화면과 저장 데이터에 연결하지 않았다.
